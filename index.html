@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>MyPlan 12W • Dieta, Workout & Risparmio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            slatebg: '#0b1120',
+            cardbg: '#151e32',
+            cardborder: '#23304a'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #0b1120;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-content { display: none; animation: fadeIn 0.18s ease-out; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+    }
+    .alert-pulse { animation: pulseBorder 1.5s infinite; }
+  </style>
+</head>
+<body class="min-h-screen bg-slatebg text-slate-100 pb-24 selection:bg-emerald-500/30">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-slatebg/90 backdrop-blur-md border-b border-cardborder px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-sky-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">MyPlan 12W</h1>
+          <p id="syncStatus" class="text-[11px] text-emerald-400 font-medium">Obiettivo 29/03 • 84,5 kg</p>
+        </div>
+      </div>
+
+      <button id="openInstallBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cardbg border border-cardborder hover:border-emerald-500/50 active:scale-95 transition text-xs font-semibold text-sky-300">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span>Installa</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-5">
+
+    <!-- ==================== TAB 1: OGGI ==================== -->
+    <section id="tab-oggi" class="tab-content active space-y-4">
+      <!-- Week Selector & Countdown -->
+      <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider font-bold text-emerald-400">Percorso 12 Settimane</span>
+            <h2 id="countdownTitle" class="text-lg font-extrabold text-white mt-0.5">Obiettivo 29/03</h2>
+          </div>
+          <div class="text-right">
+            <span id="countdownBadge" class="inline-block px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold border border-emerald-500/30">
+              12 sett. rimaste
+            </span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="weekSelect" class="text-xs text-slate-400 font-medium whitespace-nowrap">Settimana:</label>
+          <select id="weekSelect" class="w-full bg-slatebg border border-cardborder rounded-xl px-3 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500">
+          </select>
+        </div>
+        <div class="w-full bg-slatebg rounded-full h-2 overflow-hidden">
+          <div id="weekProgressBar" class="bg-gradient-to-r from-emerald-500 to-sky-400 h-2 rounded-full transition-all duration-300" style="width: 8%;"></div>
+        </div>
+      </div>
+
+      <!-- Daily Checklist -->
+      <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Checklist di Oggi
+          </h3>
+          <button id="resetDailyBtn" type="button" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-slatebg border border-cardborder">Reset oggi</button>
+        </div>
+        <div id="dailyChecklist" class="space-y-2"></div>
+      </div>
+
+      <!-- Coffee & Water Counters -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Coffee -->
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-3.5 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wide">Caffè</span>
+              <span id="coffeeCountLabel" class="text-sm font-extrabold text-white">0 / 4</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 leading-snug">Amari. Ultimo entro le <strong class="text-amber-300">16:30</strong>.</p>
+          </div>
+          <div id="coffeeWarning" class="hidden text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2 py-1">
+            Limite 4 caffè raggiunto!
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="coffeeMinus" type="button" class="flex-1 py-2.5 rounded-xl bg-slatebg border border-cardborder text-white font-bold text-lg active:scale-95 transition">−</button>
+            <button id="coffeePlus" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-lg active:scale-95 transition">+</button>
+          </div>
+        </div>
+
+        <!-- Water -->
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-3.5 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sky-400 uppercase tracking-wide">Acqua</span>
+              <span id="waterCountLabel" class="text-sm font-extrabold text-white">0 / 8</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 leading-snug">Poca in ufficio, recupera a casa e in <strong class="text-sky-300">workout</strong>.</p>
+          </div>
+          <div class="w-full bg-slatebg rounded-full h-1.5 overflow-hidden">
+            <div id="waterBar" class="bg-sky-400 h-1.5 rounded-full transition-all" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="waterMinus" type="button" class="flex-1 py-2.5 rounded-xl bg-slatebg border border-cardborder text-white font-bold text-lg active:scale-95 transition">−</button>
+            <button id="waterPlus" type="button" class="flex-1 py-2.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold text-lg active:scale-95 transition">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Weight Tracker -->
+      <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white">Tracker Peso Settimanale</h3>
+            <p class="text-[11px] text-slate-400">Partenza 90,0 kg → Obiettivo 84,5 kg (venerdì mattina)</p>
+          </div>
+          <span id="currentWeightBadge" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 font-extrabold text-sm border border-emerald-500/30">90,0 kg</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>90,0 kg</span>
+            <span id="weightLostText" class="text-emerald-400 font-semibold">0,0 kg persi</span>
+            <span>84,5 kg</span>
+          </div>
+          <div class="w-full bg-slatebg rounded-full h-2.5 overflow-hidden">
+            <div id="weightProgressBar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Mini Chart -->
+        <div id="weightChartBox" class="bg-slatebg border border-cardborder rounded-xl p-3">
+          <div class="text-[11px] text-slate-400 mb-2 flex justify-between">
+            <span>Andamento pesate</span>
+            <span id="weightEntriesCount">1 pesata</span>
+          </div>
+          <svg id="weightSvg" viewBox="0 0 300 75" class="w-full h-16 overflow-visible"></svg>
+        </div>
+
+        <!-- Add Weight Form -->
+        <div class="flex gap-2">
+          <input id="weightInput" type="number" step="0.1" min="60" max="130" placeholder="Es. 88.8" class="flex-1 bg-slatebg border border-cardborder rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <button id="addWeightBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm active:scale-95 transition">Registra</button>
+        </div>
+      </div>
+
+      <!-- Evening Reminder -->
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">Promemoria Serale</h4>
+          <p class="text-xs text-slate-200 mt-1 leading-relaxed">
+            <strong>Fame chimica?</strong> Tieni pronti in frigo <strong>finocchi e carote crude</strong> oppure sposta il <strong>frutto</strong> al dopocena.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DIETA ==================== -->
+    <section id="tab-dieta" class="tab-content space-y-4">
+      <!-- Sub-tabs -->
+      <div class="grid grid-cols-3 gap-1.5 bg-cardbg p-1.5 rounded-2xl border border-cardborder">
+        <button data-subtab="menu" class="diet-subtab-btn py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">Menù 7 Giorni</button>
+        <button data-subtab="prep" class="diet-subtab-btn py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">Meal Prep</button>
+        <button data-subtab="spesa" class="diet-subtab-btn py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">Lista Spesa</button>
+      </div>
+
+      <!-- Subtab: Menù 7 Giorni -->
+      <div id="subtab-menu" class="space-y-4">
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Colazione Fissa (07:00)</span>
+            <span class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-lg">3 cucchiai EVO/gg</span>
+          </div>
+          <p class="text-xs text-slate-200 leading-relaxed">
+            <strong>300 ml latte parz. scremato</strong> + 6 fette biscottate con marmellata/miele <em>(oppure 70 g biscotti)</em> + <strong>1 frutto</strong>.
+          </p>
+        </div>
+
+        <!-- Day Pills -->
+        <div id="dietDayPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Selected Day Meals -->
+        <div id="dietDayCard" class="space-y-3"></div>
+      </div>
+
+      <!-- Subtab: Meal Prep -->
+      <div id="subtab-prep" class="hidden space-y-4">
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-emerald-400">Domenica Pomeriggio (60 min)</h3>
+              <p class="text-[11px] text-slate-400">Prepara tutto in parallelo per cucinare 5 min in settimana</p>
+            </div>
+            <button id="resetPrepBtn" type="button" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slatebg border border-cardborder">Reset</button>
+          </div>
+          <div id="prepSundayList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-sky-400">Mercoledì Sera (15 min)</h3>
+            <p class="text-[11px] text-slate-400">Mini-ritocco mentre cuoci la lonza di maiale</p>
+          </div>
+          <div id="prepWednesdayList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Subtab: Lista Spesa -->
+      <div id="subtab-spesa" class="hidden space-y-4">
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Eurospin / Lidl • Percorso Corsie</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">1ª sett: ~65 € • A regime: ~55 € • <span id="spesaProgress" class="text-emerald-400 font-bold">0/23</span></p>
+          </div>
+          <button id="resetSpesaBtn" type="button" class="px-3 py-2 rounded-xl bg-slatebg border border-cardborder text-xs font-bold text-rose-300 hover:border-rose-500/40 active:scale-95 transition">Resetta lista</button>
+        </div>
+
+        <div id="spesaContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WORKOUT ==================== -->
+    <section id="tab-workout" class="tab-content space-y-4">
+      <!-- Mode Switches -->
+      <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Fase Allenamento</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="modeW1Btn" type="button" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center">Settimana 1<br><span class="font-normal opacity-80">Solo Cyclette</span></button>
+            <button id="modeW2Btn" type="button" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center">Dalla Sett. 2<br><span class="font-normal opacity-80">Manubri + Cyclette</span></button>
+          </div>
+        </div>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Modalità Weekend (dal 15/01)</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="wkLiberoBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition">Weekend Libero</button>
+            <button id="wkMuratoreBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition">Weekend Muratore</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWO INTEGRATED TIMERS -->
+      <div class="grid grid-cols-1 gap-3">
+        <!-- Timer 1: Rest / Plank -->
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-sky-400">Timer Recupero Pesi / Plank</h3>
+              <p class="text-[11px] text-slate-400">Recupero 60–75s tra le serie • 45s per il Plank</p>
+            </div>
+            <div id="restTimerDisplay" class="text-2xl font-extrabold font-mono text-white">01:00</div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-rest="60" class="rest-preset-btn py-2 rounded-xl bg-slatebg border border-cardborder text-xs font-bold text-sky-300 active:scale-95">60s</button>
+            <button data-rest="75" class="rest-preset-btn py-2 rounded-xl bg-slatebg border border-cardborder text-xs font-bold text-sky-300 active:scale-95">75s</button>
+            <button data-rest="45" class="rest-preset-btn py-2 rounded-xl bg-slatebg border border-cardborder text-xs font-bold text-amber-300 active:scale-95">45s Plank</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="restToggleBtn" type="button" class="py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs active:scale-95 transition">Avvia</button>
+            <button id="restResetBtn" type="button" class="py-2.5 rounded-xl bg-slatebg border border-cardborder text-slate-300 font-bold text-xs active:scale-95 transition">Reset</button>
+          </div>
+        </div>
+
+        <!-- Timer 2: Cyclette + Posture Alert -->
+        <div id="bikeTimerCard" class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3 transition">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-emerald-400">Timer Cyclette & Postura</h3>
+              <p class="text-[11px] text-slate-400">Avviso ogni 10 min per alzare il bacino</p>
+            </div>
+            <div id="bikeTimerDisplay" class="text-2xl font-extrabold font-mono text-white">00:00</div>
+          </div>
+
+          <div id="postureAlertBanner" class="hidden bg-amber-500/20 border border-amber-400 rounded-xl p-3 text-center space-y-1">
+            <p class="text-xs font-extrabold text-amber-300 uppercase tracking-wide">⚡ ALZATI SUI PEDALI!</p>
+            <p class="text-xs text-white">Resta in piedi per 20–30 secondi per proteggere il perineo.</p>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Prossimo avviso postura tra:</span>
+            <span id="nextPostureText" class="font-bold text-emerald-300 font-mono">10:00</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="bikeToggleBtn" type="button" class="py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs active:scale-95 transition">Avvia Cyclette</button>
+            <button id="bikeResetBtn" type="button" class="py-2.5 rounded-xl bg-slatebg border border-cardborder text-slate-300 font-bold text-xs active:scale-95 transition">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day Selector for Workout -->
+      <div id="workoutDayPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Workout Program Display -->
+      <div id="workoutContent" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 4: RISPARMIO ==================== -->
+    <section id="tab-risparmio" class="tab-content space-y-4">
+      <!-- Salary Header -->
+      <div class="bg-gradient-to-br from-cardbg to-slate-900 border border-cardborder rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Piano Mensile Automatico</span>
+            <h2 class="text-xl font-extrabold text-white mt-0.5">Stipendio 1.800 €</h2>
+          </div>
+          <span class="text-[11px] text-slate-400 text-right">13ª, 14ª e premi<br>esclusi dal budget</span>
+        </div>
+      </div>
+
+      <!-- 3 Buckets -->
+      <div class="space-y-3">
+        <!-- Bucket 1: Conto Bancario -->
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-sky-400 uppercase">1. Conto Bancario</span>
+              <h3 class="text-base font-extrabold text-white">1.520 € <span class="text-xs font-normal text-slate-400">/ mese</span></h3>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer bg-slatebg px-3 py-2 rounded-xl border border-cardborder">
+              <input id="chkBucketBank" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
+              <span class="text-xs font-semibold text-slate-200">OK mese</span>
+            </label>
+          </div>
+          <button id="toggleBankDetailsBtn" type="button" class="w-full flex items-center justify-between text-xs font-semibold text-slate-300 bg-slatebg/70 px-3 py-2 rounded-xl border border-cardborder">
+            <span>Dettaglio spese correnti (8 voci)</span>
+            <span id="bankChevron">▼</span>
+          </button>
+          <div id="bankDetails" class="hidden grid grid-cols-2 gap-2 text-xs pt-1">
+            <div class="bg-slatebg p-2.5 rounded-xl border border-cardborder flex justify-between"><span class="text-slate-400">Mutuo</span><strong class="text-white">150 €</strong></div>
+            <div class="bg-slatebg p-2.5 rounded-xl border border-cardborder flex justify-between"><span class="text-slate-400">Ristrutturaz.</span><strong class="text-white">150 €</strong></div>
+            <div class="bg-slatebg p-2.5 rounded-xl border border-cardborder flex justify-between"><span class="text-slate-400">Rata Auto</span><strong class="text-white">300 €</strong></div>
+            <div class="bg-slatebg p-2.5 rounded-xl border border-cardborder flex justify-between"><span class="text-slate-400">Tel + Rete</span><strong class="text-white">70 €</strong></div>
+            <div class="bg-slatebg p-2.5 rounded-xl border border-cardborder flex justify-between"><span class="text-slate-400">Carburante</span><strong class="text-white">217 €</strong></div>
+            <div class="bg-slatebg p-2.5 rounded-xl border border-cardborder flex justify-between"><span class="text-slate-400">Fumo</span><strong class="text-white">390 €</strong></div>
+            <div class="bg-slatebg p-2.5 rounded-xl border border-cardborder flex justify-between"><span class="text-slate-400">Scarpe/Vest.</span><strong class="text-white">43 €</strong></div>
+            <div class="bg-slatebg p-2.5 rounded-xl border border-cardborder flex justify-between"><span class="text-slate-400">Weekend</span><strong class="text-emerald-400">200 €</strong></div>
+          </div>
+        </div>
+
+        <!-- Bucket 2: Salvadanaio Annuale -->
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-amber-400 uppercase">2. Salvadanaio Spese Annuali</span>
+              <h3 class="text-base font-extrabold text-white">154 € <span class="text-xs font-normal text-slate-400">/ mese (1.850 €/anno)</span></h3>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer bg-slatebg px-3 py-2 rounded-xl border border-cardborder">
+              <input id="chkBucketAnnual" type="checkbox" class="w-4 h-4 accent-amber-500 rounded" />
+              <span class="text-xs font-semibold text-slate-200">Bonifico</span>
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-400">Ass. appartamenti 1.000€ • Ass. auto 500€ • IMU 240€ • Caldaia 110€</p>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300 font-medium">Fondo accumulato</span>
+              <span id="annualSavedText" class="font-bold text-amber-300">0 € / 1.850 €</span>
+            </div>
+            <div class="w-full bg-slatebg rounded-full h-2 overflow-hidden">
+              <div id="annualBar" class="bg-amber-400 h-2 rounded-full transition-all" style="width: 0%;"></div>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span id="annualMonthsLabel" class="text-[11px] text-slate-400">0 / 12 mesi accantonati</span>
+              <div class="flex gap-1.5">
+                <button id="annualMinusBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slatebg border border-cardborder text-xs font-bold">−1 mese</button>
+                <button id="annualPlusBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">+1 mese</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bucket 3: PostePay -->
+        <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-emerald-400 uppercase">3. PostePay (Risparmio + Termoli)</span>
+              <h3 class="text-base font-extrabold text-white">126 € <span class="text-xs font-normal text-slate-400">/ mese</span></h3>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer bg-slatebg px-3 py-2 rounded-xl border border-cardborder">
+              <input id="chkBucketPostepay" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
+              <span class="text-xs font-semibold text-slate-200">Bonifico</span>
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-400">70 €/mese dedicati ai 6 viaggi a Termoli + 56 €/mese di risparmio puro (~670 €/anno).</p>
+        </div>
+      </div>
+
+      <!-- Interactive Weekend Budget Tracker -->
+      <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white">Budget Weekend Mensile</h3>
+            <p class="text-[11px] text-slate-400">Tetto massimo: 200 € / mese</p>
+          </div>
+          <button id="resetWeekendBtn" type="button" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slatebg border border-cardborder">Reset mese</button>
+        </div>
+
+        <div class="flex items-baseline justify-between">
+          <span id="weekendRemainingText" class="text-xl font-extrabold text-emerald-400">200 € rimasti</span>
+          <span id="weekendSpentText" class="text-xs text-slate-400">Spesi: 0 €</span>
+        </div>
+
+        <div class="w-full bg-slatebg rounded-full h-3 overflow-hidden">
+          <div id="weekendBar" class="bg-emerald-500 h-3 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="wkExpenseAmount" type="number" step="1" min="1" placeholder="€ (es. 35)" class="w-24 bg-slatebg border border-cardborder rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <input id="wkExpenseNote" type="text" placeholder="Nota (es. Sabato sera)" class="flex-1 bg-slatebg border border-cardborder rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <button id="addWkExpenseBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm active:scale-95 transition">+</button>
+        </div>
+
+        <div id="wkExpenseList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+      </div>
+
+      <!-- 6 Weekend a Termoli Tracker -->
+      <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-sky-400">Obiettivo: 6 Weekend a Termoli</h3>
+            <p class="text-[11px] text-slate-400">Ravenna ↔ Termoli • 140 € a viaggio (840 €/anno)</p>
+          </div>
+          <span id="termoliCountBadge" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-300 text-xs font-extrabold border border-sky-500/30">0 / 6</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>Fondo viaggi coperti</span>
+            <span id="termoliAmountText" class="text-sky-300 font-bold">0 € / 840 €</span>
+          </div>
+          <div class="w-full bg-slatebg rounded-full h-2.5 overflow-hidden">
+            <div id="termoliBar" class="bg-sky-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div id="termoliGrid" class="grid grid-cols-3 gap-2 pt-1"></div>
+      </div>
+
+      <!-- 13a, 14a & Premi Box -->
+      <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 space-y-2">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Regola 13ª, 14ª & Premi Produzione</h4>
+        <div class="grid grid-cols-3 gap-2 text-center pt-1">
+          <div class="bg-slatebg/80 rounded-xl p-2 border border-cardborder">
+            <div class="text-base font-extrabold text-amber-300">50%</div>
+            <div class="text-[10px] text-slate-300 leading-tight mt-0.5">Imprevisti & Ristrutturaz.</div>
+          </div>
+          <div class="bg-slatebg/80 rounded-xl p-2 border border-cardborder">
+            <div class="text-base font-extrabold text-emerald-400">35%</div>
+            <div class="text-[10px] text-slate-300 leading-tight mt-0.5">Risparmio lungo termine</div>
+          </div>
+          <div class="bg-slatebg/80 rounded-xl p-2 border border-cardborder">
+            <div class="text-base font-extrabold text-sky-400">15%</div>
+            <div class="text-[10px] text-slate-300 leading-tight mt-0.5">Extra weekend liberi</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar (Android Style) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slatebg/95 backdrop-blur-lg border-t border-cardborder">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+      <button data-tab="oggi" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span class="text-[11px] font-bold">Oggi</span>
+      </button>
+      <button data-tab="dieta" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="text-[11px] font-bold">Dieta</span>
+      </button>
+      <button data-tab="workout" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        <span class="text-[11px] font-bold">Workout</span>
+      </button>
+      <button data-tab="risparmio" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[11px] font-bold">Risparmio</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Install on Android Modal -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-cardbg border border-cardborder rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Installa su Android</h3>
+        <button id="closeInstallBtn" type="button" class="w-8 h-8 rounded-full bg-slatebg text-slate-400 hover:text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">Aggiungi questa app alla schermata Home del tuo telefono Android da Google Chrome per usarla a schermo intero come un'app nativa:</p>
+      <ol class="space-y-2.5 text-xs text-slate-200">
+        <li class="flex items-start gap-2.5 bg-slatebg p-3 rounded-xl border border-cardborder">
+          <span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center shrink-0">1</span>
+          <span>Apri questa pagina in <strong>Google Chrome</strong> sul tuo smartphone Android.</span>
+        </li>
+        <li class="flex items-start gap-2.5 bg-slatebg p-3 rounded-xl border border-cardborder">
+          <span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center shrink-0">2</span>
+          <span>Tocca il menu con i <strong>tre puntini (⋮)</strong> in alto a destra.</span>
+        </li>
+        <li class="flex items-start gap-2.5 bg-slatebg p-3 rounded-xl border border-cardborder">
+          <span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center shrink-0">3</span>
+          <span>Seleziona <strong>"Aggiungi a schermata Home"</strong> (o "Installa app") e conferma.</span>
+        </li>
+      </ol>
+      <button id="closeInstallBtn2" type="button" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm active:scale-95 transition">Ho capito</button>
+    </div>
+  </div>
+
+  <!-- App Logic + Firestore Persistence -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== STATIC DATA ====================
+    const DAYS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+    const FULL_DAYS = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+
+    const DAILY_TASKS = [
+      { id: "colazione", label: "Colazione (07:00)", sub: "Latte + fette/biscotti + frutto" },
+      { id: "pranzo", label: "Pranzo (12:30)", sub: "Pasto bilanciato a casa (5 min)" },
+      { id: "kegel", label: "Esercizi Kegel in ufficio", sub: "3×10 contrazioni da 5\" + 5\" rilascio" },
+      { id: "workout", label: "Allenamento (18:30)", sub: "Cyclette / Parte alta (1 ora)" },
+      { id: "cena", label: "Cena Post-Workout (19:45)", sub: "Proteine + verdure + carboidrati" }
+    ];
+
+    const DIET_MENU = [
+      {
+        pranzo: "110g pasta al sugo della nonna + 2 cucchiai formaggio + 160g tacchino (cotto domenica) + insalata",
+        cena: "Insalatona con 200g macinato di pollo + insalata, pomodori, mais 60g, olive 20g + 100g pane + 1 frutto"
+      },
+      {
+        pranzo: "1 lattina abbondante farro (240g sgocc.) + 150g tonno al naturale + cetrioli, pomodorini, olive 20g + 1 frutto",
+        cena: "200g salmone + 300g patate e carote lesse + finocchi"
+      },
+      {
+        pranzo: "1 lattina lenticchie (250g sgocc.) + 70g riso + zucchine/melanzane al forno + 1 frutto",
+        cena: "200g lonza di maiale + insalata/pomodori + 100g pane (+ 15' mini-prep per giovedì)"
+      },
+      {
+        pranzo: "110g riso + 100g piselli in lattina + 160g burger di pollo aglio/prezzemolo + finocchi",
+        cena: "Cena dal tuo amico (pasto sociale libero: goditelo senza bis di pane)"
+      },
+      {
+        pranzo: "110g pasta al sugo + 1 mozzarella 125g + zucchine al forno",
+        cena: "2 uova + 120g piselli in padella con cipolla + 70g formaggio/mozzarella + 100g pane + 1 frutto"
+      },
+      {
+        pranzo: "1 lattina abbondante farro + 150g tonno + cetrioli, mais 50g, pomodori + 1 frutto",
+        cena: "Cotoletta leggera 200g macinato di pollo al forno + 300g patate/carote + insalata (o pasto libero)"
+      },
+      {
+        pranzo: "110g pasta al sugo + 180g tacchino/pollo + melanzane e zucchine al forno",
+        cena: "200g salmone (o 180g tacchino) + insalata, finocchi, olive + 90g pane + 1 frutto"
+      }
+    ];
+
+    const PREP_SUNDAY = [
+      { id: "p_forno", text: "Forno (25-30' a 200°C): zucchine e melanzane a fette" },
+      { id: "p_patate", text: "Pentola 1: lessa 600g patate + 2-3 carote a tocchetti" },
+      { id: "p_riso", text: "Pentola 2: bolli 180g riso (70g mer + 110g gio)" },
+      { id: "p_carne", text: "Padella: cuoci 160g tacchino (lun) + 200g macinato pollo (lun sera)" },
+      { id: "p_freezer", text: "Freezer: congela burger pollo (160g), cotoletta (200g) e panini 100g" }
+    ];
+
+    const PREP_WEDNESDAY = [
+      { id: "pw_burger", text: "Cuoci i burger di pollo per giovedì nella stessa padella della lonza" },
+      { id: "pw_finocchi", text: "Taglia i finocchi per giovedì e controlla pomodorini/cetrioli" }
+    ];
+
+    const SPESA_ITEMS = [
+      { id: "s1", cat: "1. Ortofrutta", name: "Frutta mista (1kg mele + 1kg banane/pere)", price: "3,80 €" },
+      { id: "s2", cat: "1. Ortofrutta", name: "Insalata verde in busta (2 buste)", price: "2,00 €" },
+      { id: "s3", cat: "1. Ortofrutta", name: "Pomodorini (vaschetta 500g)", price: "1,80 €" },
+      { id: "s4", cat: "1. Ortofrutta", name: "Cetrioli (2 pezzi sfusi)", price: "1,00 €" },
+      { id: "s5", cat: "1. Ortofrutta", name: "Zucchine (3 medie) e Melanzane (2 medie)", price: "3,00 €" },
+      { id: "s6", cat: "1. Ortofrutta", name: "Patate (1kg) e Carote (500g)", price: "2,50 €" },
+      { id: "s7", cat: "1. Ortofrutta", name: "Finocchi (2 pezzi)", price: "1,50 €" },
+      { id: "s8", cat: "1. Ortofrutta", name: "Cipolle (1 retina) + Aglio/Prezzemolo", price: "1,50 €" },
+      { id: "s9", cat: "2. Panetteria", name: "Pane (4 panini da 100g o pagnotta 400-500g)", price: "1,80 €" },
+      { id: "s10", cat: "3. Carne e Pesce", name: "Macinato di pollo (600g)", price: "5,80 €" },
+      { id: "s11", cat: "3. Carne e Pesce", name: "Fettine di tacchino (350-400g)", price: "4,20 €" },
+      { id: "s12", cat: "3. Carne e Pesce", name: "Lonza o arista di maiale (~250g)", price: "2,50 €" },
+      { id: "s13", cat: "3. Carne e Pesce", name: "Filetti di salmone (2 filetti ~400g)", price: "7,50 €" },
+      { id: "s14", cat: "4. Banco Frigo e Uova", name: "Latte parz. scremato UHT (3 litri)", price: "3,00 €" },
+      { id: "s15", cat: "4. Banco Frigo e Uova", name: "Uova fresche (confezione da 6)", price: "1,80 €" },
+      { id: "s16", cat: "4. Banco Frigo e Uova", name: "Mozzarella (2 panetti da 125g)", price: "2,00 €" },
+      { id: "s17", cat: "4. Banco Frigo e Uova", name: "Formaggio grattugiato (100g)", price: "1,80 €" },
+      { id: "s18", cat: "5. Dispensa e Scatolame", name: "Pasta (500g) e Riso (1kg)", price: "2,70 €" },
+      { id: "s19", cat: "5. Dispensa e Scatolame", name: "Farro cotto al vapore in lattina (2 grandi)", price: "3,20 €" },
+      { id: "s20", cat: "5. Dispensa e Scatolame", name: "Tonno al naturale (2 pacchi da 3×80g)", price: "5,80 €" },
+      { id: "s21", cat: "5. Dispensa e Scatolame", name: "Lenticchie (1 lattina) + Piselli (2 piccole)", price: "2,40 €" },
+      { id: "s22", cat: "5. Dispensa e Scatolame", name: "Mais dolce (1 lattina) + Olive snocciolate", price: "2,20 €" },
+      { id: "s23", cat: "6. Colazione", name: "Fette biscottate integrali + Biscotti integrali", price: "3,50 €" }
+    ];
+
+    const SCHEDA_A = [
+      { id: "a1", name: "1. Floor Press manubri a terra", reps: "4 × 10–12", sets: 4, note: "Sdraiato a terra, soffitto 2m ok" },
+      { id: "a2", name: "2. Push-up (Piegamenti)", reps: "3 × max pulite", sets: 3, note: "Scendi controllato, corpo dritto" },
+      { id: "a3", name: "3. Military Press seduto su sedia", reps: "3 × 10–12", sets: 3, note: "Seduto per non toccare il soffitto" },
+      { id: "a4", name: "4. Alzate laterali in piedi", reps: "3 × 12–15", sets: 3, note: "Fermati all'altezza delle spalle" },
+      { id: "a5", name: "5. French Press a terra (Tricipiti)", reps: "3 × 12", sets: 3, note: "Manubri ai lati della testa" }
+    ];
+
+    const SCHEDA_B = [
+      { id: "b1", name: "1. Rematore manubrio su sedia", reps: "4 × 10–12 / braccio", sets: 4, note: "Ottimo per la postura da ufficio" },
+      { id: "b2", name: "2. Alzate posteriori busto flesso", reps: "3 × 12–15", sets: 3, note: "Spalle posteriori e schiena alta" },
+      { id: "b3", name: "3. Curl bicipiti alternato", reps: "4 × 10–12 / braccio", sets: 4, note: "Gomiti fermi ai fianchi" },
+      { id: "b4", name: "4. Hammer Curl (Martello)", reps: "3 × 12", sets: 3, note: "Pollici verso l'alto" },
+      { id: "b5", name: "5. Plank 45\" + Crunch 15", reps: "3 giri", sets: 3, note: "Usa il timer 45s qui sopra" }
+    ];
+
+    // ==================== STATE ====================
+    let state = {
+      currentWeek: 1,
+      dailyChecks: {},
+      coffee: 0,
+      water: 0,
+      weights: [{ date: "04/01", val: 90.0 }],
+      selectedDietDay: 0,
+      dietChecks: {},
+      prepChecks: {},
+      spesaChecks: {},
+      workoutMode: "w1", // "w1" | "w2"
+      weekendMode: "libero", // "libero" | "muratore"
+      selectedWorkoutDay: 0,
+      setChecks: {},
+      buckets: { bank: false, annual: false, postepay: false },
+      annualMonths: 0,
+      weekendExpenses: [],
+      termoliTrips: [false, false, false, false, false, false]
+    };
+
+    // ==================== FIREBASE PERSISTENCE ====================
+    let db = null;
+    let currentUser = null;
+    let isRemoteUpdate = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'myplan-12w-app';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    async function initFirebase() {
+      if (!firebaseConfig) {
+        document.getElementById("syncStatus").textContent = "Obiettivo 29/03 • Sessione locale";
+        return;
+      }
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'appData', 'state');
+        onSnapshot(docRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.payload) {
+              try {
+                const parsed = JSON.parse(data.payload);
+                isRemoteUpdate = true;
+                state = { ...state, ...parsed };
+                renderAll();
+                isRemoteUpdate = false;
+                document.getElementById("syncStatus").textContent = "Sincronizzato • Obiettivo 29/03";
+              } catch (e) {
+                console.error("Errore parsing stato:", e);
+              }
+            }
+          }
+        }, (err) => {
+          console.error("Errore Firestore onSnapshot:", err);
+        });
+      } catch (err) {
+        console.error("Errore inizializzazione Firebase:", err);
+      }
+    }
+
+    async function saveState() {
+      if (isRemoteUpdate || !currentUser || !db) return;
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'appData', 'state');
+        await setDoc(docRef, { payload: JSON.stringify(state), updatedAt: Date.now() });
+      } catch (err) {
+        console.error("Errore salvataggio:", err);
+      }
+    }
+
+    // ==================== AUDIO BEEP (Web Audio API) ====================
+    function playBeep(freq = 880, duration = 0.25, times = 1) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        for (let i = 0; i < times; i++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.15;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const start = ctx.currentTime + i * (duration + 0.12);
+          osc.start(start);
+          osc.stop(start + duration);
+        }
+      } catch (e) {}
+    }
+
+    // ==================== NAVIGATION ====================
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-content").forEach((sec) => sec.classList.remove("active"));
+        document.getElementById(`tab-${target}`).classList.add("active");
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.remove("text-emerald-400");
+          b.classList.add("text-slate-400");
+        });
+        btn.classList.remove("text-slate-400");
+        btn.classList.add("text-emerald-400");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // Diet sub-tabs
+    document.querySelectorAll(".diet-subtab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sub = btn.dataset.subtab;
+        ["menu", "prep", "spesa"].forEach((s) => {
+          document.getElementById(`subtab-${s}`).classList.toggle("hidden", s !== sub);
+        });
+        document.querySelectorAll(".diet-subtab-btn").forEach((b) => {
+          if (b.dataset.subtab === sub) {
+            b.className = "diet-subtab-btn py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition";
+          } else {
+            b.className = "diet-subtab-btn py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition";
+          }
+        });
+      });
+    });
+
+    // Install Modal
+    const installModal = document.getElementById("installModal");
+    document.getElementById("openInstallBtn").addEventListener("click", () => installModal.classList.remove("hidden"));
+    document.getElementById("closeInstallBtn").addEventListener("click", () => installModal.classList.add("hidden"));
+    document.getElementById("closeInstallBtn2").addEventListener("click", () => installModal.classList.add("hidden"));
+    installModal.addEventListener("click", (e) => { if (e.target === installModal) installModal.classList.add("hidden"); });
+
+    // ==================== RENDER: OGGI ====================
+    function initWeekSelector() {
+      const sel = document.getElementById("weekSelect");
+      sel.innerHTML = "";
+      for (let i = 1; i <= 12; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `Settimana ${i} di 12 ${i === 1 ? '(Rodaggio Cyclette)' : ''}`;
+        sel.appendChild(opt);
+      }
+      sel.addEventListener("change", (e) => {
+        state.currentWeek = parseInt(e.target.value, 10);
+        if (state.currentWeek === 1) state.workoutMode = "w1";
+        else state.workoutMode = "w2";
+        renderOggi();
+        renderWorkout();
+        saveState();
+      });
+    }
+
+    function renderOggi() {
+      const w = state.currentWeek;
+      document.getElementById("weekSelect").value = w;
+      const left = Math.max(0, 13 - w);
+      document.getElementById("countdownBadge").textContent = left === 1 ? "Ultima settimana!" : `${left} sett. al 29/03`;
+      document.getElementById("weekProgressBar").style.width = `${Math.round((w / 12) * 100)}%`;
+
+      // Checklist
+      const list = document.getElementById("dailyChecklist");
+      list.innerHTML = "";
+      DAILY_TASKS.forEach((task) => {
+        const checked = !!state.dailyChecks[task.id];
+        const row = document.createElement("label");
+        row.className = `flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${
+          checked ? "bg-emerald-500/10 border-emerald-500/40" : "bg-slatebg border-cardborder"
+        }`;
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? "checked" : ""} class="w-5 h-5 accent-emerald-500 rounded shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold ${checked ? "line-through text-emerald-300" : "text-white"}">${task.label}</div>
+            <div class="text-[11px] text-slate-400 truncate">${task.sub}</div>
+          </div>
+        `;
+        row.querySelector("input").addEventListener("change", (e) => {
+          state.dailyChecks[task.id] = e.target.checked;
+          renderOggi();
+          saveState();
+        });
+        list.appendChild(row);
+      });
+
+      // Coffee
+      document.getElementById("coffeeCountLabel").textContent = `${state.coffee} / 4`;
+      document.getElementById("coffeeWarning").classList.toggle("hidden", state.coffee < 4);
+
+      // Water
+      document.getElementById("waterCountLabel").textContent = `${state.water} / 8`;
+      document.getElementById("waterBar").style.width = `${Math.min(100, (state.water / 8) * 100)}%`;
+
+      // Weight
+      const latest = state.weights[state.weights.length - 1]?.val ?? 90.0;
+      const lost = Math.max(0, 90.0 - latest);
+      const pct = Math.min(100, Math.max(0, ((90.0 - latest) / (90.0 - 84.5)) * 100));
+      document.getElementById("currentWeightBadge").textContent = `${latest.toFixed(1).replace('.', ',')} kg`;
+      document.getElementById("weightLostText").textContent = `${lost.toFixed(1).replace('.', ',')} kg persi`;
+      document.getElementById("weightProgressBar").style.width = `${pct}%`;
+      document.getElementById("weightEntriesCount").textContent = `${state.weights.length} pesat${state.weights.length === 1 ? 'a' : 'e'}`;
+      renderWeightChart();
+    }
+
+    function renderWeightChart() {
+      const svg = document.getElementById("weightSvg");
+      const pts = state.weights.slice(-8);
+      if (!pts.length) return;
+      const vals = pts.map((p) => p.val);
+      const minV = Math.min(84.0, ...vals) - 0.5;
+      const maxV = Math.max(90.5, ...vals) + 0.5;
+      const w = 300, h = 65, padX = 16, padY = 10;
+
+      const coords = pts.map((p, i) => {
+        const x = pts.length === 1 ? w / 2 : padX + (i / (pts.length - 1)) * (w - padX * 2);
+        const y = h - padY - ((p.val - minV) / (maxV - minV)) * (h - padY * 2);
+        return { x, y, val: p.val, date: p.date };
+      });
+
+      const poly = coords.map((c) => `${c.x},${c.y}`).join(" ");
+      let html = `<line x1="0" y1="${h - padY}" x2="${w}" y2="${h - padY}" stroke="#23304a" stroke-dasharray="3 3" />`;
+      if (coords.length > 1) {
+        html += `<polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />`;
+      }
+      coords.forEach((c) => {
+        html += `<circle cx="${c.x}" cy="${c.y}" r="4" fill="#10b981" stroke="#0b1120" stroke-width="1.5" />`;
+        html += `<text x="${c.x}" y="${c.y - 8}" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">${c.val.toFixed(1)}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    document.getElementById("resetDailyBtn").addEventListener("click", () => {
+      state.dailyChecks = {};
+      state.coffee = 0;
+      state.water = 0;
+      renderOggi();
+      saveState();
+    });
+    document.getElementById("coffeePlus").addEventListener("click", () => {
+      if (state.coffee < 6) state.coffee++;
+      renderOggi();
+      saveState();
+    });
+    document.getElementById("coffeeMinus").addEventListener("click", () => {
+      if (state.coffee > 0) state.coffee--;
+      renderOggi();
+      saveState();
+    });
+    document.getElementById("waterPlus").addEventListener("click", () => {
+      if (state.water < 15) state.water++;
+      renderOggi();
+      saveState();
+    });
+    document.getElementById("waterMinus").addEventListener("click", () => {
+      if (state.water > 0) state.water--;
+      renderOggi();
+      saveState();
+    });
+    document.getElementById("addWeightBtn").addEventListener("click", () => {
+      const inp = document.getElementById("weightInput");
+      const val = parseFloat(inp.value);
+      if (isNaN(val) || val < 50 || val > 150) return;
+      const now = new Date();
+      const label = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+      state.weights.push({ date: label, val: Math.round(val * 10) / 10 });
+      inp.value = "";
+      renderOggi();
+      saveState();
+    });
+
+    // ==================== RENDER: DIETA ====================
+    function renderDieta() {
+      // Day pills
+      const pills = document.getElementById("dietDayPills");
+      pills.innerHTML = "";
+      DAYS.forEach((d, idx) => {
+        const active = idx === state.selectedDietDay;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = d;
+        btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
+          active ? "bg-emerald-500 text-slate-950" : "bg-cardbg border border-cardborder text-slate-300"
+        }`;
+        btn.addEventListener("click", () => {
+          state.selectedDietDay = idx;
+          renderDieta();
+          saveState();
+        });
+        pills.appendChild(btn);
+      });
+
+      // Selected day card
+      const dayIdx = state.selectedDietDay;
+      const menu = DIET_MENU[dayIdx];
+      const pKey = `d_${dayIdx}_p`;
+      const cKey = `d_${dayIdx}_c`;
+      const pChk = !!state.dietChecks[pKey];
+      const cChk = !!state.dietChecks[cKey];
+
+      const card = document.getElementById("dietDayCard");
+      card.innerHTML = `
+        <div class="bg-cardbg border ${pChk ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-cardborder'} rounded-2xl p-4 space-y-2">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input id="chkPranzo" type="checkbox" ${pChk ? 'checked' : ''} class="w-5 h-5 mt-0.5 accent-emerald-500 rounded shrink-0" />
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Pranzo • ${FULL_DAYS[dayIdx]} (12:30)</span>
+              <p class="text-sm text-slate-100 mt-1 leading-relaxed ${pChk ? 'line-through opacity-60' : ''}">${menu.pranzo}</p>
+            </div>
+          </label>
+        </div>
+        <div class="bg-cardbg border ${cChk ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-cardborder'} rounded-2xl p-4 space-y-2">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input id="chkCena" type="checkbox" ${cChk ? 'checked' : ''} class="w-5 h-5 mt-0.5 accent-emerald-500 rounded shrink-0" />
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Cena • ${FULL_DAYS[dayIdx]} (19:45)</span>
+              <p class="text-sm text-slate-100 mt-1 leading-relaxed ${cChk ? 'line-through opacity-60' : ''}">${menu.cena}</p>
+            </div>
+          </label>
+        </div>
+      `;
+      card.querySelector("#chkPranzo").addEventListener("change", (e) => {
+        state.dietChecks[pKey] = e.target.checked;
+        renderDieta();
+        saveState();
+      });
+      card.querySelector("#chkCena").addEventListener("change", (e) => {
+        state.dietChecks[cKey] = e.target.checked;
+        renderDieta();
+        saveState();
+      });
+
+      // Meal Prep
+      const renderPrepList = (containerId, items) => {
+        const box = document.getElementById(containerId);
+        box.innerHTML = "";
+        items.forEach((item) => {
+          const chk = !!state.prepChecks[item.id];
+          const el = document.createElement("label");
+          el.className = `flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${
+            chk ? "bg-emerald-500/10 border-emerald-500/40" : "bg-slatebg border-cardborder"
+          }`;
+          el.innerHTML = `
+            <input type="checkbox" ${chk ? "checked" : ""} class="w-5 h-5 mt-0.5 accent-emerald-500 rounded shrink-0" />
+            <span class="text-xs leading-relaxed ${chk ? "line-through text-emerald-300" : "text-slate-200"}">${item.text}</span>
+          `;
+          el.querySelector("input").addEventListener("change", (e) => {
+            state.prepChecks[item.id] = e.target.checked;
+            renderDieta();
+            saveState();
+          });
+          box.appendChild(el);
+        });
+      };
+      renderPrepList("prepSundayList", PREP_SUNDAY);
+      renderPrepList("prepWednesdayList", PREP_WEDNESDAY);
+
+      // Spesa
+      const spesaBox = document.getElementById("spesaContainer");
+      spesaBox.innerHTML = "";
+      const cats = [...new Set(SPESA_ITEMS.map((i) => i.cat))];
+      let doneCount = 0;
+      SPESA_ITEMS.forEach((i) => { if (state.spesaChecks[i.id]) doneCount++; });
+      document.getElementById("spesaProgress").textContent = `${doneCount}/${SPESA_ITEMS.length}`;
+
+      cats.forEach((cat) => {
+        const group = document.createElement("div");
+        group.className = "bg-cardbg border border-cardborder rounded-2xl p-3.5 space-y-2";
+        group.innerHTML = `<h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 px-1">${cat}</h4>`;
+        SPESA_ITEMS.filter((i) => i.cat === cat).forEach((item) => {
+          const chk = !!state.spesaChecks[item.id];
+          const row = document.createElement("label");
+          row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer ${
+            chk ? "bg-emerald-500/10 border-emerald-500/30" : "bg-slatebg border-cardborder"
+          }`;
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" ${chk ? "checked" : ""} class="w-4 h-4 accent-emerald-500 rounded shrink-0" />
+              <span class="text-xs font-medium ${chk ? "line-through text-slate-400" : "text-slate-100"}">${item.name}</span>
+            </div>
+            <span class="text-[11px] font-bold text-amber-300 shrink-0">${item.price}</span>
+          `;
+          row.querySelector("input").addEventListener("change", (e) => {
+            state.spesaChecks[item.id] = e.target.checked;
+            renderDieta();
+            saveState();
+          });
+          group.appendChild(row);
+        });
+        spesaBox.appendChild(group);
+      });
+    }
+
+    document.getElementById("resetPrepBtn").addEventListener("click", () => {
+      state.prepChecks = {};
+      renderDieta();
+      saveState();
+    });
+    document.getElementById("resetSpesaBtn").addEventListener("click", () => {
+      state.spesaChecks = {};
+      renderDieta();
+      saveState();
+    });
+
+    // ==================== RENDER: WORKOUT ====================
+    function renderWorkout() {
+      const w1Btn = document.getElementById("modeW1Btn");
+      const w2Btn = document.getElementById("modeW2Btn");
+      const activeCls = "bg-emerald-500/20 border-emerald-500 text-emerald-300";
+      const idleCls = "bg-slatebg border-cardborder text-slate-400";
+      w1Btn.className = `py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center ${state.workoutMode === "w1" ? activeCls : idleCls}`;
+      w2Btn.className = `py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center ${state.workoutMode === "w2" ? activeCls : idleCls}`;
+
+      const wkL = document.getElementById("wkLiberoBtn");
+      const wkM = document.getElementById("wkMuratoreBtn");
+      wkL.className = `py-2 px-2 rounded-xl text-xs font-bold border transition ${state.weekendMode === "libero" ? "bg-sky-500/20 border-sky-400 text-sky-300" : idleCls}`;
+      wkM.className = `py-2 px-2 rounded-xl text-xs font-bold border transition ${state.weekendMode === "muratore" ? "bg-amber-500/20 border-amber-400 text-amber-300" : idleCls}`;
+
+      // Day pills
+      const pills = document.getElementById("workoutDayPills");
+      pills.innerHTML = "";
+      DAYS.forEach((d, idx) => {
+        const active = idx === state.selectedWorkoutDay;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = d;
+        btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
+          active ? "bg-sky-500 text-slate-950" : "bg-cardbg border border-cardborder text-slate-300"
+        }`;
+        btn.addEventListener("click", () => {
+          state.selectedWorkoutDay = idx;
+          renderWorkout();
+          saveState();
+        });
+        pills.appendChild(btn);
+      });
+
+      const dIdx = state.selectedWorkoutDay;
+      const box = document.getElementById("workoutContent");
+      box.innerHTML = "";
+
+      // Settimana 1: Solo Cyclette
+      if (state.workoutMode === "w1") {
+        let title = "", desc = "";
+        if (dIdx <= 4) {
+          title = `${FULL_DAYS[dIdx]} • Rodaggio Cyclette (18:30–19:30)`;
+          desc = "5' riscaldamento leggero + <strong>45' cyclette a media resistenza</strong> (ritmo costante) + 10' stretching schiena e spalle.";
+        } else if (dIdx === 5) {
+          title = "Sabato • Cyclette Media Resistenza";
+          desc = "<strong>40–45' cyclette</strong> a media resistenza. Ricorda di alzarti sui pedali ogni 10 minuti.";
+        } else {
+          title = "Domenica • Riposo Completo";
+          desc = "Recupero totale (oppure 30' molto leggeri se hai voglia). Prepara i pasti della settimana.";
+        }
+        box.innerHTML = `
+          <div class="bg-cardbg border border-emerald-500/40 rounded-2xl p-4 space-y-2">
+            <span class="text-[11px] font-bold uppercase text-emerald-400">Settimana 1 (04/01–10/01)</span>
+            <h3 class="text-base font-extrabold text-white">${title}</h3>
+            <p class="text-xs text-slate-200 leading-relaxed">${desc}</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Settimana 2+
+      if (dIdx === 2) {
+        box.innerHTML = `
+          <div class="bg-cardbg border border-sky-500/40 rounded-2xl p-4 space-y-2">
+            <span class="text-[11px] font-bold uppercase text-sky-400">Mercoledì • Cardio Zona 2</span>
+            <h3 class="text-base font-extrabold text-white">50' Cyclette + 10' Stretching</h3>
+            <p class="text-xs text-slate-200 leading-relaxed">Ritmo costante (riesci a parlare ma con leggero fiatone). Alzati sui pedali 20–30" ogni 10 minuti. Chiudi con 10' di stretching per schiena e spalle.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (dIdx === 5 || dIdx === 6) {
+        if (state.weekendMode === "muratore") {
+          box.innerHTML = `
+            <div class="bg-cardbg border border-amber-500/40 rounded-2xl p-4 space-y-2">
+              <span class="text-[11px] font-bold uppercase text-amber-400">${FULL_DAYS[dIdx]} • Modalità Muratore</span>
+              <h3 class="text-base font-extrabold text-white">Zero Allenamento in Casa</h3>
+              <p class="text-xs text-slate-200 leading-relaxed">Il lavoro fisico in cantiere sostituisce completamente pesi e cyclette. Fai solo <strong>5' di stretching per la schiena</strong> la sera e mantieni i pasti pieni.</p>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div class="bg-cardbg border border-sky-500/40 rounded-2xl p-4 space-y-2">
+              <span class="text-[11px] font-bold uppercase text-sky-400">${FULL_DAYS[dIdx]} • Weekend Libero</span>
+              <h3 class="text-base font-extrabold text-white">${dIdx === 5 ? "40' Cyclette + 10' Addome" : "Riposo Completo"}</h3>
+              <p class="text-xs text-slate-200 leading-relaxed">${dIdx === 5 ? "Cyclette a ritmo sostenuto o intervalli leggeri, più 3 giri di Plank 45\" e Crunch 15." : "Recupero e preparazione dei pasti per la settimana (60 min)."}</p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      // Lun/Gio = Scheda A, Mar/Ven = Scheda B
+      const isA = dIdx === 0 || dIdx === 3;
+      const scheda = isA ? SCHEDA_A : SCHEDA_B;
+      const schedaTitle = isA ? "Scheda A • Petto, Spalle, Tricipiti (30')" : "Scheda B • Schiena, Bicipiti, Addome (30')";
+      const friNote = (dIdx === 4 && state.weekendMode === "muratore")
+        ? `<div class="bg-amber-500/15 border border-amber-500/40 rounded-xl p-2.5 text-xs text-amber-200"><strong>Nota Muratore:</strong> domani lavori in cantiere, tieni 1–2 ripetizioni di margine su schiena e bicipiti!</div>`
+        : "";
+
+      const headerCard = document.createElement("div");
+      headerCard.className = "bg-cardbg border border-cardborder rounded-2xl p-4 space-y-2";
+      headerCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase text-emerald-400">${FULL_DAYS[dIdx]} • 18:30–19:30</span>
+          <button id="resetSetsBtn" type="button" class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slatebg border border-cardborder">Reset serie</button>
+        </div>
+        <h3 class="text-base font-extrabold text-white">${schedaTitle}</h3>
+        <p class="text-xs text-sky-300 font-semibold">+ 30 minuti di Cyclette a media resistenza subito dopo</p>
+        ${friNote}
+      `;
+      headerCard.querySelector("#resetSetsBtn").addEventListener("click", () => {
+        scheda.forEach((ex) => {
+          for (let s = 1; s <= ex.sets; s++) delete state.setChecks[`${dIdx}_${ex.id}_${s}`];
+        });
+        renderWorkout();
+        saveState();
+      });
+      box.appendChild(headerCard);
+
+      scheda.forEach((ex) => {
+        const exCard = document.createElement("div");
+        exCard.className = "bg-cardbg border border-cardborder rounded-2xl p-3.5 space-y-2.5";
+        let setsHtml = "";
+        for (let s = 1; s <= ex.sets; s++) {
+          const key = `${dIdx}_${ex.id}_${s}`;
+          const done = !!state.setChecks[key];
+          setsHtml += `
+            <button data-setkey="${key}" type="button" class="set-btn flex-1 py-2 rounded-xl text-xs font-extrabold border transition active:scale-95 ${
+              done ? "bg-emerald-500 text-slate-950 border-emerald-400" : "bg-slatebg text-slate-300 border-cardborder"
+            }">S${s}</button>
+          `;
+        }
+        exCard.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">${ex.name}</h4>
+              <p class="text-[11px] text-slate-400">${ex.note}</p>
+            </div>
+            <span class="text-xs font-bold text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded-lg shrink-0">${ex.reps}</span>
+          </div>
+          <div class="flex gap-2">${setsHtml}</div>
+        `;
+        exCard.querySelectorAll(".set-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const k = b.dataset.setkey;
+            state.setChecks[k] = !state.setChecks[k];
+            renderWorkout();
+            saveState();
+          });
+        });
+        box.appendChild(exCard);
+      });
+    }
+
+    document.getElementById("modeW1Btn").addEventListener("click", () => { state.workoutMode = "w1"; renderWorkout(); saveState(); });
+    document.getElementById("modeW2Btn").addEventListener("click", () => { state.workoutMode = "w2"; renderWorkout(); saveState(); });
+    document.getElementById("wkLiberoBtn").addEventListener("click", () => { state.weekendMode = "libero"; renderWorkout(); saveState(); });
+    document.getElementById("wkMuratoreBtn").addEventListener("click", () => { state.weekendMode = "muratore"; renderWorkout(); saveState(); });
+
+    // ==================== TIMERS LOGIC ====================
+    // 1. Rest Timer
+    let restSec = 60;
+    let restDefault = 60;
+    let restInterval = null;
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateRestDisplay() {
+      document.getElementById("restTimerDisplay").textContent = formatMMSS(restSec);
+    }
+
+    document.querySelectorAll(".rest-preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        clearInterval(restInterval);
+        restInterval = null;
+        restDefault = parseInt(btn.dataset.rest, 10);
+        restSec = restDefault;
+        document.getElementById("restToggleBtn").textContent = "Avvia";
+        updateRestDisplay();
+      });
+    });
+
+    document.getElementById("restToggleBtn").addEventListener("click", () => {
+      const btn = document.getElementById("restToggleBtn");
+      if (restInterval) {
+        clearInterval(restInterval);
+        restInterval = null;
+        btn.textContent = "Riprendi";
+      } else {
+        if (restSec <= 0) restSec = restDefault;
+        btn.textContent = "Pausa";
+        restInterval = setInterval(() => {
+          restSec--;
+          updateRestDisplay();
+          if (restSec <= 0) {
+            clearInterval(restInterval);
+            restInterval = null;
+            btn.textContent = "Avvia";
+            playBeep(880, 0.2, 3);
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById("restResetBtn").addEventListener("click", () => {
+      clearInterval(restInterval);
+      restInterval = null;
+      restSec = restDefault;
+      document.getElementById("restToggleBtn").textContent = "Avvia";
+      updateRestDisplay();
+    });
+
+    // 2. Cyclette Timer with 10-min Posture Alert
+    let bikeSec = 0;
+    let bikeInterval = null;
+    let alertTimeout = null;
+
+    function updateBikeDisplay() {
+      document.getElementById("bikeTimerDisplay").textContent = formatMMSS(bikeSec);
+      const rem = 600 - (bikeSec % 600);
+      document.getElementById("nextPostureText").textContent = formatMMSS(rem);
+    }
+
+    function triggerPostureAlert() {
+      const banner = document.getElementById("postureAlertBanner");
+      const card = document.getElementById("bikeTimerCard");
+      banner.classList.remove("hidden");
+      card.classList.add("alert-pulse", "border-amber-400");
+      playBeep(660, 0.25, 2);
+      clearTimeout(alertTimeout);
+      alertTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+        card.classList.remove("alert-pulse", "border-amber-400");
+      }, 30000);
+    }
+
+    document.getElementById("bikeToggleBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bikeToggleBtn");
+      if (bikeInterval) {
+        clearInterval(bikeInterval);
+        bikeInterval = null;
+        btn.textContent = "Riprendi";
+      } else {
+        btn.textContent = "Pausa";
+        bikeInterval = setInterval(() => {
+          bikeSec++;
+          updateBikeDisplay();
+          if (bikeSec > 0 && bikeSec % 600 === 0) {
+            triggerPostureAlert();
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById("bikeResetBtn").addEventListener("click", () => {
+      clearInterval(bikeInterval);
+      bikeInterval = null;
+      bikeSec = 0;
+      document.getElementById("bikeToggleBtn").textContent = "Avvia Cyclette";
+      document.getElementById("postureAlertBanner").classList.add("hidden");
+      document.getElementById("bikeTimerCard").classList.remove("alert-pulse", "border-amber-400");
+      updateBikeDisplay();
+    });
+
+    // ==================== RENDER: RISPARMIO ====================
+    function renderRisparmio() {
+      document.getElementById("chkBucketBank").checked = !!state.buckets.bank;
+      document.getElementById("chkBucketAnnual").checked = !!state.buckets.annual;
+      document.getElementById("chkBucketPostepay").checked = !!state.buckets.postepay;
+
+      // Annual fund
+      const savedAnnual = Math.min(1850, state.annualMonths * 154);
+      document.getElementById("annualSavedText").textContent = `${savedAnnual.toLocaleString('it-IT')} € / 1.850 €`;
+      document.getElementById("annualBar").style.width = `${Math.min(100, (state.annualMonths / 12) * 100)}%`;
+      document.getElementById("annualMonthsLabel").textContent = `${state.annualMonths} / 12 mesi accantonati`;
+
+      // Weekend budget
+      const totalSpent = state.weekendExpenses.reduce((acc, e) => acc + e.amount, 0);
+      const rem = 200 - totalSpent;
+      const pct = Math.min(100, (totalSpent / 200) * 100);
+      const remEl = document.getElementById("weekendRemainingText");
+      const barEl = document.getElementById("weekendBar");
+
+      remEl.textContent = rem >= 0 ? `${rem} € rimasti` : `${Math.abs(rem)} € oltre budget!`;
+      document.getElementById("weekendSpentText").textContent = `Spesi: ${totalSpent} €`;
+      barEl.style.width = `${pct}%`;
+
+      if (pct < 70) {
+        remEl.className = "text-xl font-extrabold text-emerald-400";
+        barEl.className = "bg-emerald-500 h-3 rounded-full transition-all duration-300";
+      } else if (pct < 100) {
+        remEl.className = "text-xl font-extrabold text-amber-400";
+        barEl.className = "bg-amber-400 h-3 rounded-full transition-all duration-300";
+      } else {
+        remEl.className = "text-xl font-extrabold text-rose-400";
+        barEl.className = "bg-rose-500 h-3 rounded-full transition-all duration-300";
+      }
+
+      const expList = document.getElementById("wkExpenseList");
+      expList.innerHTML = "";
+      state.weekendExpenses.forEach((exp, idx) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between bg-slatebg border border-cardborder rounded-xl px-3 py-2 text-xs";
+        row.innerHTML = `
+          <span class="text-slate-200 truncate">${exp.note}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <strong class="text-amber-300">${exp.amount} €</strong>
+            <button type="button" class="text-slate-500 hover:text-rose-400 font-bold">✕</button>
+          </div>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          state.weekendExpenses.splice(idx, 1);
+          renderRisparmio();
+          saveState();
+        });
+        expList.appendChild(row);
+      });
+
+      // Termoli
+      const doneTrips = state.termoliTrips.filter(Boolean).length;
+      document.getElementById("termoliCountBadge").textContent = `${doneTrips} / 6`;
+      document.getElementById("termoliAmountText").textContent = `${doneTrips * 140} € / 840 €`;
+      document.getElementById("termoliBar").style.width = `${(doneTrips / 6) * 100}%`;
+
+      const grid = document.getElementById("termoliGrid");
+      grid.innerHTML = "";
+      state.termoliTrips.forEach((done, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition active:scale-95 ${
+          done ? "bg-sky-500/20 border-sky-400 text-sky-300" : "bg-slatebg border-cardborder text-slate-400"
+        }`;
+        btn.innerHTML = `
+          <span class="text-base">${done ? "🌊" : "🚗"}</span>
+          <span>Viaggio ${idx + 1}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.termoliTrips[idx] = !state.termoliTrips[idx];
+          renderRisparmio();
+          saveState();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("toggleBankDetailsBtn").addEventListener("click", () => {
+      const el = document.getElementById("bankDetails");
+      const ch = document.getElementById("bankChevron");
+      el.classList.toggle("hidden");
+      ch.textContent = el.classList.contains("hidden") ? "▼" : "▲";
+    });
+    document.getElementById("chkBucketBank").addEventListener("change", (e) => { state.buckets.bank = e.target.checked; saveState(); });
+    document.getElementById("chkBucketAnnual").addEventListener("change", (e) => { state.buckets.annual = e.target.checked; saveState(); });
+    document.getElementById("chkBucketPostepay").addEventListener("change", (e) => { state.buckets.postepay = e.target.checked; saveState(); });
+
+    document.getElementById("annualPlusBtn").addEventListener("click", () => {
+      if (state.annualMonths < 12) state.annualMonths++;
+      renderRisparmio();
+      saveState();
+    });
+    document.getElementById("annualMinusBtn").addEventListener("click", () => {
+      if (state.annualMonths > 0) state.annualMonths--;
+      renderRisparmio();
+      saveState();
+    });
+
+    document.getElementById("addWkExpenseBtn").addEventListener("click", () => {
+      const amtEl = document.getElementById("wkExpenseAmount");
+      const noteEl = document.getElementById("wkExpenseNote");
+      const amt = parseFloat(amtEl.value);
+      if (isNaN(amt) || amt <= 0) return;
+      state.weekendExpenses.unshift({ amount: Math.round(amt), note: noteEl.value.trim() || "Spesa weekend" });
+      amtEl.value = "";
+      noteEl.value = "";
+      renderRisparmio();
+      saveState();
+    });
+    document.getElementById("resetWeekendBtn").addEventListener("click", () => {
+      state.weekendExpenses = [];
+      renderRisparmio();
+      saveState();
+    });
+
+    // ==================== INIT ====================
+    function renderAll() {
+      renderOggi();
+      renderDieta();
+      renderWorkout();
+      renderRisparmio();
+    }
+
+    initWeekSelector();
+    renderAll();
+    updateRestDisplay();
+    updateBikeDisplay();
+    initFirebase();
+  </script>
+</body>
+</html>
